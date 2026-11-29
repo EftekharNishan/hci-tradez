@@ -1,0 +1,295 @@
+import type { ActivityItem, P2POffer, Position, WalletAssetSymbol, WalletBalances } from '../types';
+
+export const DEMO_INITIAL_BALANCES: WalletBalances = {
+  USD: 10000.0,
+  EUR: 1500.0,
+  USDT: 2500.0,
+  BTC: 0.1,
+  ETH: 1.5,
+  SOL: 12.0,
+};
+
+export const REAL_INITIAL_BALANCES: WalletBalances = {
+  USD: 0,
+  EUR: 0,
+  USDT: 0,
+  BTC: 0,
+  ETH: 0,
+  SOL: 0,
+};
+
+export const DEMO_INITIAL_POSITIONS: Position[] = [
+  {
+    id: 'pos-demo-1',
+    symbol: 'ETH/USD',
+    side: 'buy',
+    orderType: 'market',
+    units: 1.25,
+    entryPrice: 2118.0,
+    marginLocked: 2647.5,
+    feePaid: 2.12,
+    openedAt: 'Today, 14:22',
+    status: 'open',
+  },
+];
+
+export const DEMO_INITIAL_ACTIVITY: ActivityItem[] = [
+  {
+    id: 'act-demo-1',
+    refId: 'TT-849201',
+    type: 'trade',
+    title: 'Bought ETH/USD',
+    subtitle: 'Market Order • 1.25 ETH @ $2,118.00',
+    amountLabel: '-$2,649.62',
+    positive: false,
+    status: 'Open',
+    timestamp: 'Today, 14:22',
+    accountMode: 'demo',
+    feeLabel: '$2.12',
+  },
+  {
+    id: 'act-demo-2',
+    refId: 'TT-849118',
+    type: 'convert',
+    title: 'Converted USD to SOL',
+    subtitle: 'Instant Rate Lock • 12.00 SOL',
+    amountLabel: '+12.00 SOL',
+    positive: true,
+    status: 'Completed',
+    timestamp: 'Today, 11:05',
+    accountMode: 'demo',
+    feeLabel: '$0.00',
+  },
+  {
+    id: 'act-demo-3',
+    refId: 'TT-848902',
+    type: 'p2p',
+    title: 'P2P Buy USDT',
+    subtitle: 'GreenVault Desk • Bank Transfer',
+    amountLabel: '+1,200.00 USDT',
+    positive: true,
+    status: 'Escrow Released',
+    timestamp: 'Yesterday, 19:40',
+    accountMode: 'demo',
+    feeLabel: '$0.00',
+  },
+  {
+    id: 'act-demo-4',
+    refId: 'TT-848450',
+    type: 'receive',
+    title: 'Received EUR',
+    subtitle: 'SEPA Instant • Settlement Complete',
+    amountLabel: '+€1,500.00',
+    positive: true,
+    status: 'Completed',
+    timestamp: 'Nov 19, 09:14',
+    accountMode: 'demo',
+    feeLabel: '$0.00',
+  },
+];
+
+export interface SettlementRail {
+  id: string;
+  label: string;
+  eta: string;
+  fee: number;
+  feeAsset: WalletAssetSymbol;
+  sampleAddress: string;
+}
+
+export const SETTLEMENT_RAILS: Record<WalletAssetSymbol, SettlementRail[]> = {
+  USD: [
+    {
+      id: 'ach-instant',
+      label: 'Instant Bank Transfer (FedNow)',
+      eta: '~15 seconds',
+      fee: 0.0,
+      feeAsset: 'USD',
+      sampleAddress: 'TT-USD-9841-2048',
+    },
+    {
+      id: 'wire',
+      label: 'Domestic Wire',
+      eta: '1 to 3 hours',
+      fee: 8.5,
+      feeAsset: 'USD',
+      sampleAddress: 'TT-WIRE-021000021',
+    },
+  ],
+  EUR: [
+    {
+      id: 'sepa-instant',
+      label: 'SEPA Instant',
+      eta: '~10 seconds',
+      fee: 0.5,
+      feeAsset: 'EUR',
+      sampleAddress: 'DE89 3704 0044 0532 0130 00',
+    },
+  ],
+  USDT: [
+    {
+      id: 'trc20',
+      label: 'TRON (TRC-20)',
+      eta: '~45 seconds',
+      fee: 1.0,
+      feeAsset: 'USDT',
+      sampleAddress: 'TX9mK8pQv3R7sLnW2cF4hJ6vB9nM1xZ2qP',
+    },
+    {
+      id: 'erc20',
+      label: 'Ethereum (ERC-20)',
+      eta: '~2 minutes',
+      fee: 3.5,
+      feeAsset: 'USDT',
+      sampleAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    },
+  ],
+  BTC: [
+    {
+      id: 'lightning',
+      label: 'Lightning Network',
+      eta: '~5 seconds',
+      fee: 0.00001,
+      feeAsset: 'BTC',
+      sampleAddress: 'lnbc1p3trace9trade2026wallet8x7q',
+    },
+    {
+      id: 'btc-mainnet',
+      label: 'Bitcoin Mainnet (SegWit)',
+      eta: '~15 minutes',
+      fee: 0.00012,
+      feeAsset: 'BTC',
+      sampleAddress: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+    },
+  ],
+  ETH: [
+    {
+      id: 'eth-mainnet',
+      label: 'Ethereum Mainnet',
+      eta: '~90 seconds',
+      fee: 0.0012,
+      feeAsset: 'ETH',
+      sampleAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    },
+    {
+      id: 'arbitrum',
+      label: 'Arbitrum One',
+      eta: '~15 seconds',
+      fee: 0.00015,
+      feeAsset: 'ETH',
+      sampleAddress: '0x4B20993Bc481177ec7E8f571ceCaE8A9e22C02db',
+    },
+  ],
+  SOL: [
+    {
+      id: 'sol-spl',
+      label: 'Solana (SPL)',
+      eta: '~4 seconds',
+      fee: 0.00025,
+      feeAsset: 'SOL',
+      sampleAddress: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+    },
+  ],
+};
+
+export const P2P_OFFERS: P2POffer[] = [
+  {
+    id: 'p2p-1',
+    side: 'buy',
+    asset: 'USDT',
+    merchant: 'GreenVault Desk',
+    verified: true,
+    rating: 4.98,
+    tradesCount: 1842,
+    completionRate: 99.6,
+    priceUsd: 1.001,
+    minUsd: 50,
+    maxUsd: 5000,
+    paymentMethods: ['Bank Transfer', 'Mobile Wallet'],
+    avgReleaseMin: 2,
+  },
+  {
+    id: 'p2p-2',
+    side: 'buy',
+    asset: 'BTC',
+    merchant: 'Meridian OTC',
+    verified: true,
+    rating: 4.95,
+    tradesCount: 924,
+    completionRate: 99.1,
+    priceUsd: 61880.0,
+    minUsd: 100,
+    maxUsd: 10000,
+    paymentMethods: ['Bank Transfer', 'Card'],
+    avgReleaseMin: 4,
+  },
+  {
+    id: 'p2p-3',
+    side: 'buy',
+    asset: 'USD',
+    merchant: 'Apex Liquidity',
+    verified: true,
+    rating: 4.92,
+    tradesCount: 618,
+    completionRate: 98.8,
+    priceUsd: 1.0,
+    minUsd: 25,
+    maxUsd: 4000,
+    paymentMethods: ['Mobile Wallet', 'Card'],
+    avgReleaseMin: 3,
+  },
+  {
+    id: 'p2p-4',
+    side: 'sell',
+    asset: 'USDT',
+    merchant: 'CedarPay Express',
+    verified: true,
+    rating: 4.97,
+    tradesCount: 2310,
+    completionRate: 99.4,
+    priceUsd: 0.999,
+    minUsd: 50,
+    maxUsd: 6000,
+    paymentMethods: ['Bank Transfer', 'Mobile Wallet'],
+    avgReleaseMin: 2,
+  },
+  {
+    id: 'p2p-5',
+    side: 'sell',
+    asset: 'BTC',
+    merchant: 'Northstar Exchange',
+    verified: true,
+    rating: 4.94,
+    tradesCount: 1120,
+    completionRate: 98.9,
+    priceUsd: 61810.0,
+    minUsd: 150,
+    maxUsd: 12000,
+    paymentMethods: ['Bank Transfer'],
+    avgReleaseMin: 5,
+  },
+  {
+    id: 'p2p-6',
+    side: 'sell',
+    asset: 'USD',
+    merchant: 'ClearBridge Peer',
+    verified: true,
+    rating: 4.96,
+    tradesCount: 745,
+    completionRate: 99.3,
+    priceUsd: 1.0,
+    minUsd: 50,
+    maxUsd: 5000,
+    paymentMethods: ['Bank Transfer', 'Card'],
+    avgReleaseMin: 3,
+  },
+];
+
+export const AVATAR_PRESETS = [
+  { id: 'forest', label: 'Forest', bg: '#0F3D2E', fg: '#FFFFFF' },
+  { id: 'emerald', label: 'Emerald', bg: '#15803D', fg: '#FFFFFF' },
+  { id: 'slate', label: 'Slate', bg: '#1E293B', fg: '#FFFFFF' },
+  { id: 'teal', label: 'Teal', bg: '#0F766E', fg: '#FFFFFF' },
+  { id: 'obsidian', label: 'Obsidian', bg: '#111827', fg: '#22C55E' },
+  { id: 'gold', label: 'Reserve', bg: '#78350F', fg: '#FEF3C7' },
+] as const;
